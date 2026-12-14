@@ -1,0 +1,9 @@
+{
+  "tin":"square", "finish":"cranberry", "paper":"cotton",
+  "palette":["ginger","butter","matcha","milk"], "postmark":"春日来信",
+  "cookies":[{"shape":"flower","dough":"ginger"},{"shape":"house","dough":"butter"},{"shape":"leaf","dough":"matcha"}],
+  "card":{
+    "style":"fold", "font":"print", "to":"小芽", "from":"阿桃",
+    "text":"阳台花园今天开张。\n\n第一位客人是只蜜蜂，在窗边转了三圈，挑中了你种的那朵。给它留了花，给你留了姜糖做的这一朵。"
+  }
+}

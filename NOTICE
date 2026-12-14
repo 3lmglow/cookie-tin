@@ -1,0 +1,19 @@
+Cookie Tin — third-party attributions
+
+The offline viewer uses the following libraries. Their full license texts
+are included in each generated HTML file under "third-party-notices".
+
+  three (MIT) — Copyright © 2010-2026 three.js authors
+  svgpath (MIT) — Copyright (C) 2013-2015 by Vitaly Puzrin
+  simplex-noise (MIT) — Copyright (c) 2018 Jonas Wagner (package)
+                         Copyright (c) 2024 Jonas Wagner (source)
+  delaunator (ISC) — Copyright (c) 2026, Mapbox
+  robust-predicates (Unlicense) — public domain dedication
+
+Fonts are provided via Fontsource. Each gift embeds Caveat and a local
+subset of either LXGW WenKai or Noto Serif SC. The font software remains
+under the SIL Open Font License 1.1; each embedded font's copyright and
+license accompany it in the HTML.
+
+The license for Cookie Tin itself is in LICENSE. Third-party names and
+attributions are provided for identification, not endorsement.

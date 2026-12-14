@@ -1,0 +1,12 @@
+{
+  "finish":"navy", "paper":"stripe", "postmark":"LOW TIDE",
+  "palette":["milk","butter","sesame","cocoa"],
+  "cookies":[
+    {"shape":"whale","size":116,"angle":8,"x":79,"y":87,"dough":"sesame"},
+    {"shape":"heart","size":28,"x":61,"y":35,"dough":"butter"}
+  ],
+  "card":{
+    "to":"海盐","from":"小岛","style":"postcard","font":"print",
+    "text":"退潮的时候，沙滩上留下一个小小的心形水洼。\n\n我蹲下去看，里面游着一头鲸。\n\n我用黑芝麻把它寄来了。"
+  }
+}

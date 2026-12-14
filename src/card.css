@@ -1,0 +1,284 @@
+/* The open paper is a reading surface; it never shares the camera's zoom. */
+.tin-letter {
+  --top: calc(58px + env(safe-area-inset-top));
+  --bottom: calc(18px + env(safe-area-inset-bottom));
+  --room: calc(100dvh - var(--top) - var(--bottom));
+  --span: min(36rem, calc(100vw - max(32px, 8vmin)));
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: transparent;
+  color: #493723;
+  font: clamp(18px, 3.3vmin, 23px)/1.84 TinLetter, 'Kaiti SC', serif;
+  perspective: 1600px;
+}
+.tin-letter[open] { display: grid; place-items: center; grid-template: 100% / 100% }
+.tin-letter::backdrop {
+  background-color: #1d140d80;
+  backdrop-filter: blur(4px);
+  animation: letter-shade .35s ease both;
+}
+.letter-paper, .letter-cover { grid-area: 1 / 1; position: relative; width: var(--span) }
+.letter-paper {
+  margin-top: var(--top);
+  margin-bottom: var(--bottom);
+  min-width: 0;
+  /* Keep the scrollable aperture inside even the double foil border. */
+  padding: 20px;
+  background: linear-gradient(147deg,#fffcf5a6,#fffaf4a3), var(--fibres), linear-gradient(147deg,#fffaf0,#fcf2e2 70%,#f7ead8);
+  background-blend-mode: normal, soft-light, normal;
+  box-shadow: 0 1px 0 #d7ba94, 0 3px 0 #f1ddba, 0 5px 10px #210f0e36, 0 18px 55px #160d0660;
+  animation: letter-read .52s .43s cubic-bezier(.23,.62,.16,1) both;
+}
+.letter-paper::before {
+  content: '';
+  position: absolute;
+  inset: 11px;
+  border: 1px solid #ad7d3e73;
+  pointer-events: none;
+}
+.letter-page {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(min(23rem, var(--room)) - 40px);
+  max-height: calc(var(--room) - 40px);
+  padding: calc(clamp(31px, 6.5vmin, 56px) - 20px) calc(clamp(32px, 8vmin, 64px) - 20px);
+  overflow: auto;
+  scrollbar-color: #aa855b75 transparent;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 8px), transparent);
+  outline: none;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+.letter-page > * { flex: none }
+.letter-to {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  color: var(--ink);
+  font-size: 1.24em;
+  line-height: 1.45;
+  padding-bottom: .52em;
+  border-bottom: 1px solid #b8894e65;
+}
+.letter-to::after {
+  content: '';
+  flex: none;
+  width: 1.86em;
+  height: 1.86em;
+  background: var(--crest) center / contain no-repeat;
+  transform: rotate(9deg);
+}
+.letter-body { padding: .97em 0 1.14em; white-space: pre-wrap; text-wrap: pretty; letter-spacing: .02em }
+.tin-letter[data-season="christmas"] .letter-paper::before {
+  border: 1px solid #b08645a8;
+  outline: 1px solid #31584370;
+  outline-offset: 3px;
+}
+.tin-letter[data-season="christmas"] .letter-from {
+  padding-left: 3.25em;
+  background: var(--sprig) left center / 2.8em auto no-repeat;
+}
+.letter-from {
+  text-align: right;
+  color: var(--ink);
+  font: 1.24em/1.44 TinSignature, TinLetter, serif;
+  margin-top: auto;
+}
+.letter-close {
+  position: absolute;
+  top: -51px;
+  right: -2px;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: #2d1f1763;
+  outline-offset: 2px;
+}
+.letter-close:hover, .letter-close:focus-visible { background: #211510b3; outline-color: #fff7de }
+.letter-close::before, .letter-close::after {
+  content: '';
+  position: absolute;
+  inset: 21px 12px;
+  border-radius: 1px;
+  background: #fff8e8;
+  transform: rotate(45deg);
+}
+.letter-close::after { transform: rotate(-45deg) }
+.tin-letter[data-style="fold"] .letter-paper::before { border: 4px double #ac7f4599 }
+.tin-letter[data-style="cotton"] .letter-paper::before { border: 0 }
+.tin-letter[data-style="cotton"] .letter-paper { background-color: #fffcf5 }
+.tin-letter[data-style="postcard"] .letter-paper::before {
+  border: 5px solid transparent;
+  border-image: repeating-linear-gradient(120deg,#983f36 0 9px,transparent 9px 16px,#284868 16px 25px, transparent 25px 32px) 5;
+  inset: 7px;
+}
+
+/* Lift the exact printed face from the table. Different hinges keep a
+   postcard turn, a folded cover and lifting a waxed flap distinct. */
+.letter-cover {
+  pointer-events: none;
+  width: min(var(--span), 112dvh);
+  aspect-ratio: 94 / 64;
+  background: var(--front) center / 100% 100%;
+  box-shadow: 0 2px 0 #d3bc94, 0 16px 40px #24171359;
+  animation: letter-lift .87s ease-in-out both;
+}
+.tin-letter[data-style="fold"] .letter-cover {
+  animation-name: letter-unfold;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+.tin-letter[data-style="fold"] .letter-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  background: linear-gradient(90deg, #e7d4b3, #fcf3e3 12%, #fffaf0);
+  box-shadow: inset -1px 0 0 #b8894e66;
+}
+.tin-letter[data-style="postcard"] .letter-cover { animation-name: letter-turn }
+.tin-letter[data-style="postcard"] .letter-paper { animation: letter-back .39s .56s ease-out both }
+.tin-letter[data-style="seal"] {
+  /* Autofocus must not scroll the dialog to the still folded sheet. */
+  overflow: clip;
+  --mail-width: min(var(--span), 112dvh);
+  --mail-height: calc(var(--mail-width) * 64 / 94);
+}
+.tin-letter[data-style="seal"] .letter-cover {
+  perspective: 1200px;
+  perspective-origin: center top;
+}
+.tin-letter[data-style="seal"] .letter-cover,
+.tin-letter[data-style="seal"]::after {
+  background: var(--pocket) center / 100% 100%;
+  animation: letter-unseal 1.08s ease-in-out both;
+}
+/* The hinge must not flatten its children. Ink and seal share one outer
+   face; the other face is unprinted paper, not a mirrored photograph. */
+.letter-flap {
+  position: absolute;
+  inset: 0;
+  transform-origin: center top;
+  transform-style: preserve-3d;
+  animation: letter-flap .33s .29s ease-in-out both;
+}
+.letter-flap-face, .letter-flap::after {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.letter-flap-face {
+  transform: translateZ(.25px);
+  filter: drop-shadow(1px 4px 5px #47200c55);
+}
+.letter-flap-face::before, .letter-flap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0,100% 0,54.25% 56.25%,52% 58%,50% 58.6%,48% 58%,45.75% 56.25%);
+}
+.letter-flap-face::before { background: var(--front) center / 100% 100% }
+.letter-wax { position: absolute; aspect-ratio: 1; background-size: 100% 100% }
+.letter-flap::after {
+  transform: rotateY(180deg);
+  background: linear-gradient(#f9e7c710,#fff6e5aa 16%), var(--fibres),
+    linear-gradient(#bc9c73,#ead4b2 2%,#f4e3c7 14%,#fff5df 57%);
+  background-blend-mode: normal, soft-light, normal;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Once the flap is up, the sheet comes out in front of the lining but
+     behind the V-shaped pocket. Both halves follow the very same motion. */
+  .tin-letter[data-style="seal"]:not(.leaving)::after {
+    content: '';
+    --before-lift: 0;
+    grid-area: 1 / 1;
+    z-index: 2;
+    width: var(--mail-width);
+    height: var(--mail-height);
+    pointer-events: none;
+    clip-path: polygon(0 0,50% 37.5%,100% 0,100% 100%,0 100%);
+  }
+  .tin-letter[data-style="seal"] .letter-paper {
+    z-index: 1;
+    transform-origin: center top;
+    animation: letter-pull .62s .46s ease-in-out both;
+  }
+  .tin-letter[data-style="seal"] .letter-close { animation: letter-shade .16s .91s both }
+}
+.tin-letter.leaving .letter-paper { animation: letter-out .18s ease-in both }
+.tin-letter.leaving .letter-cover { display: none }
+.tin-letter.leaving::backdrop { animation: letter-shade .18s ease reverse both }
+
+@keyframes letter-shade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes letter-read {
+  from { opacity: 0; transform: translateY(7%) rotateX(-12deg) scale(.89) }
+  to { opacity: 1; transform: none }
+}
+@keyframes letter-lift {
+  from { transform: var(--start) }
+  46% { opacity: 1; transform: rotate(-3deg) scale(.98) }
+  to { opacity: 0; transform: scale(1.1) translateY(-12%) }
+}
+@keyframes letter-unfold {
+  from { opacity: 1; transform: var(--start) }
+  42% { opacity: 1; transform: none }
+  80% { opacity: 1; transform: rotateY(-132deg) }
+  to { opacity: 0; transform: rotateY(-155deg) }
+}
+@keyframes letter-turn {
+  from { transform: var(--start) }
+  43% { transform: none }
+  65%, to { opacity: 0; transform: rotateY(-90deg) }
+}
+@keyframes letter-back { from { transform: rotateY(90deg) scale(.88) } to { transform: none } }
+@keyframes letter-flap { to { transform: rotateX(165deg) } }
+@keyframes letter-unseal {
+  from { opacity: var(--before-lift,1); transform: var(--start) }
+  30% { transform: none }
+  42% { opacity: var(--before-lift,1) }
+  44% { opacity: 1 }
+  52% { transform: translateY(22%) }
+  to { transform: translateY(calc(50dvh + 115%)) }
+}
+@keyframes letter-pull {
+  /* Keep the lower clipping edge inside the moving pocket regardless of
+     message length. It must never cut through a line of visible text. */
+  from { opacity: 0 }
+  from, 16.4% {
+    transform: translateY(calc(50% + (var(--bottom) - var(--top)) / 2 - var(--mail-height) * .22)) scale(var(--tucked,.9));
+    clip-path: inset(0 0 calc(100% - var(--mail-height) * .86) 0);
+  }
+  10% { opacity: 1 }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(-80px -80px calc(50% - 50dvh - var(--mail-height) * 1.35));
+  }
+}
+@keyframes letter-out { to { opacity: 0; transform: scale(.93) translateY(8%) } }
+
+@media (max-height: 480px) and (min-width: 560px) {
+  .tin-letter { --top: 16px; --bottom: 16px; --span: min(36rem, calc(100vw - 130px)); --tucked: .62 }
+  .letter-close { top: 0; right: -52px }
+  .letter-page { padding: 8px 19px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tin-letter .letter-cover { display: none }
+  .tin-letter .letter-paper, .tin-letter::backdrop { animation: none !important }
+}

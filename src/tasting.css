@@ -1,0 +1,41 @@
+#tasting {
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  background: transparent; border: none; margin: 0; padding: 0; overflow: hidden; cursor: grab;
+  touch-action: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  font: clamp(16px, 2.15vmin, 21px)/1.5 TinLetter, 'Kaiti SC', KaiTi, serif;
+  color: #fff8e5; text-shadow: 0 1px 5px #341e0c;
+}
+#tasting::backdrop { background: transparent }
+#tasting:active { cursor: grabbing }
+#tasting > div {
+  position: absolute; left: 50%; translate: -50%; bottom: max(5dvh, env(safe-area-inset-bottom));
+  display: flex; align-items: center; white-space: nowrap;
+}
+#tasting button {
+  color: inherit; font: inherit; text-shadow: inherit; cursor: pointer;
+  display: flex; align-items: center; gap: .48em; padding: .6em 1.4em;
+  min-height: 44px; border: 0; letter-spacing: .15em; background: transparent;
+}
+#tasting button:focus-visible { outline: 1px dotted currentColor }
+#tasting button:hover { color: #ffdc93 }
+#tasting button + button::before {
+  content: ''; position: absolute; height: 1em; width: 1px; left: 50%; background: #fff4d683;
+}
+#tasting svg {
+  fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linejoin: round;
+  stroke-linecap: round; filter: drop-shadow(0 1px 2px #341e0c);
+}
+#tasting output {
+  pointer-events: none; position: absolute; left: 50%; translate: -50% -50%; top: 79%;
+  text-align: center; white-space: pre-line; width: min(86vw, 33em);
+}
+#tasting output:not(.small-type) { opacity: 0 }
+@media(max-height: 540px) {
+  #tasting > div { bottom: env(safe-area-inset-bottom) }
+  #tasting output { top: 80%; font-size: 14px; line-height: 1.2; white-space: normal }
+}
+@media(prefers-reduced-motion: no-preference) {
+  #tasting > div { transition: opacity .22s }
+  #tasting[data-face="returning"] > div { opacity: 0 }
+  #tasting[open] > div { animation: appear .25s .18s backwards }
+}

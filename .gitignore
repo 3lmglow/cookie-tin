@@ -1,0 +1,34 @@
+# Local recipes, baked gifts, browser captures and dependencies
+node_modules/
+dist/
+work/
+proofs/
+*.html
+!/index.html
+!/tests/cutters.html
+preview.svg
+*.tgz
+*.zip
+
+# Only the curated examples belong in version control.
+/gifts/*
+!/gifts/christmas-cutters.jpg
+!/gifts/christmas.json
+!/gifts/garden.json
+!/gifts/leaf.json
+!/gifts/moon.json
+!/gifts/rain.json
+!/gifts/tide.json
+
+# Local credentials and machine-specific files
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+*.pfx
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

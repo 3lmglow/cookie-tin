@@ -1,0 +1,70 @@
+{
+  "name": "cookie-tin",
+  "version": "0.1.0",
+  "description": "Bake an offline 3D interactive shortbread puzzle cookie tin and readable letter from plain JSON.",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "LICENSE",
+    "NOTICE",
+    "assets/readme-cover.jpg",
+    "assets/social-cover.jpg",
+    "index.html",
+    "tsconfig.json",
+    "vite.config.ts",
+    "src/*.ts",
+    "src/*.css",
+    "tools/bake.mjs",
+    "tools/letterpress.ts",
+    "tests/*.test.mjs",
+    "tests/gift-proof.mjs",
+    "tests/cutters.html",
+    "gifts/christmas-cutters.jpg",
+    "gifts/christmas.json",
+    "gifts/garden.json",
+    "gifts/leaf.json",
+    "gifts/moon.json",
+    "gifts/rain.json",
+    "gifts/tide.json",
+    "skills/cookie-tin/SKILL.md",
+    "skills/cookie-tin/references/cutters.jpg"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "keywords": [
+    "cookie-tin",
+    "threejs",
+    "webgl",
+    "offline-html",
+    "ai-skill",
+    "gift"
+  ],
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "bake": "node --experimental-strip-types tools/bake.mjs",
+    "christmas": "node --experimental-strip-types tools/bake.mjs --christmas",
+    "test": "node --experimental-strip-types --test \"tests/*.test.mjs\"",
+    "proof:gift": "node tests/gift-proof.mjs"
+  },
+  "dependencies": {
+    "delaunator": "5.1.0",
+    "simplex-noise": "4.0.3",
+    "svgpath": "2.7.2",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/noto-serif-sc": "5.3.2",
+    "@fontsource/caveat": "5.3.1",
+    "@fontsource/lxgw-wenkai": "5.3.1",
+    "@types/node": "22.20.8",
+    "@types/three": "0.187.0",
+    "clipper2-ts": "3.0.0",
+    "playwright-core": "1.66.0",
+    "subset-font": "2.10.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vite-plugin-singlefile": "2.3.4"
+  }
+}

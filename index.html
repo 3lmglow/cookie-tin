@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+    <meta name="theme-color" content="#e6d3b5"/>
+    <title>Cookie Tin · 一盒手作曲奇</title>
+    <style>
+      * { box-sizing: border-box }
+      body { margin: 0; background: #e6d3b5; }
+      canvas { display: block; width: 100%; height: 100dvh; touch-action: none; cursor: grab; outline-offset: -3px; }
+      canvas:not([data-view]):not([data-lid]) { visibility: hidden }
+      canvas:active { cursor: grabbing }
+      #oven { position: fixed; inset: 0; margin: auto; pointer-events: none }
+      canvas:is([data-view],[data-lid]) + #oven, p + #oven { display: none }
+      #unwrap {
+        position: fixed; inset: 0; width: 100%; height: 100dvh; padding: 0; border: 0;
+        cursor: pointer; background: none; touch-action: manipulation; color: #4a3626;
+        font: 500 clamp(14px, 1.95vmin, 19px)/1.5 TinLetter, 'Kaiti SC', KaiTi, serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #unwrap span {
+        position: absolute; bottom: max(5dvh, env(safe-area-inset-bottom)); left: 50%;
+        transform: translateX(-50%); display: flex; align-items: center; gap: 1.1em;
+        letter-spacing: .24em; white-space: nowrap; text-shadow: 0 1px 1px #fff6d4ae;
+      }
+      #unwrap span::before, #unwrap span::after {
+        content: ''; height: 12px; width: 3.1em;
+        background: currentColor;
+        clip-path: polygon(0 48%,74% 45%,84% 35%,89% 0,94% 35%,100% 50%,94% 65%,89% 100%,84% 65%,74% 55%,0 52%);
+      }
+      #unwrap span::after { transform: scaleX(-1); margin-left: -.24em }
+      #unwrap:focus-visible { outline: none }
+      #unwrap:focus-visible span { outline: 1px solid currentColor; outline-offset: 8px }
+      #unwrap[aria-busy="true"] { cursor: progress }
+      canvas[data-lid="lifting"] ~ #unwrap { opacity: 0; transition: opacity .18s; cursor: default }
+      #hint {
+        position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); left: 50%;
+        transform: translateX(-50%); pointer-events: none; user-select: none;
+        display: none; color: #4a36268c; letter-spacing: .18em; white-space: nowrap;
+        font: 400 clamp(11px, 1.45vmin, 13px)/1.4 TinLetter, 'Kaiti SC', KaiTi, serif;
+        text-shadow: 0 1px 1px #fff6d488;
+      }
+      canvas[data-view="default"]:not([inert]) ~ #hint { display: block }
+      body[data-scene="hearth"] :is(#unwrap, p) { color: #ffe5ad }
+      body[data-scene="hearth"] #hint { color: #ffe6c0c9 }
+      body[data-scene="hearth"] :is(#unwrap span, #hint) { text-shadow: 0 1px 2px #291107 }
+      body[data-scene="hearth"] #oven { stroke: #f5d494 }
+      body[data-scene="hearth"] #oven [fill] { fill: #f5d494 }
+      @media(max-aspect-ratio: 2/3) { #unwrap span { bottom: 15dvh; font-size: 16px } }
+      @media(max-height: 480px) { #hint { display: none !important } }
+      @media(prefers-reduced-motion: no-preference) {
+        #oven { animation: pulse 1s ease-in-out infinite alternate }
+        canvas[data-lid="closed"] { animation: appear .4s ease-out both }
+        #unwrap span { animation: arrive .65s ease both }
+        #unwrap[aria-busy="true"] span { animation: pulse .62s ease-in-out infinite alternate }
+        @keyframes appear { from { opacity: 0 } to { opacity: 1 } }
+        @keyframes pulse { from { opacity: .44 } to { opacity: 1 } }
+        @keyframes arrive { from { opacity: 0; translate: 0 .35em } to { opacity: 1; translate: 0 0 } }
+      }
+      p { margin: 12vh auto; max-width: 22em; padding: 2rem; line-height: 1.8; color: #623a1d }
+    </style>
+  </head>
+  <body>
+    <canvas tabindex="0" aria-label="手工饼干礼盒。轻点曲奇拿起，左右方向键依次拿起。点击贺卡或按回车读信。拖动旋转，滚轮或双指缩放，双击复位。"></canvas>
+    <svg id="oven" width="82" height="82" viewBox="-36 -36 72 72" role="img" aria-label="烘烤曲奇中"
+         fill="none" stroke="#356151" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+      <circle r="29" opacity=".8" stroke-width=".8"/>
+      <circle r="25" stroke-dasharray=".1 3.17" stroke-width="1.7"/>
+      <path d="M0 -17 Q1.5 -2 14 0 Q1.5 2 0 17 Q-1.5 2 -14 0 Q-1.5 -2 0 -17Z"/>
+      <path d="M-7 -7L-12 -12M7 -7L12 -12M7 7L12 12M-7 7L-12 12" stroke-width="1"/>
+      <circle r="2" fill="#356151"/>
+    </svg>
+    <button id="unwrap" hidden type="button" aria-label="打开饼干礼盒"><span aria-live="polite">轻触开盒</span></button>
+    <div id="hint" aria-hidden="true">轻点曲奇拿起 · 拖动细看 · 轻点拆信</div>
+    <dialog id="tasting" aria-label="拿起曲奇，拖动旋转">
+      <output aria-live="polite"></output>
+      <div>
+        <button type="button" id="flip" autofocus>
+          <svg width="23" height="20" viewBox="0 0 24 20" aria-hidden="true"><path d="M5 8a7 7 0 0 1 14 0M5 12a7 7 0 0 0 14 0M8 6C0 7-2 13 11 13h5m-3-3 3 3-3 3M18 7q6 2 2 4"/></svg>翻面
+        </button>
+        <button type="button" id="replace">
+          <svg width="23" height="20" viewBox="0 0 24 20" aria-hidden="true"><path d="M12 1v11M8 8l4 4 4-4M5 10l-3 4v4h20v-4l-3-4M2 14h5l2 1h6l2-1h5"/></svg>放回
+        </button>
+      </div>
+    </dialog>
+    <noscript><p>请允许浏览器运行 JavaScript 来烘烤曲奇。</p></noscript>
+    <script id="raw-file">
+      location.replace('./dist/Gifts/tin-christmas/Cookie-Tin.html' + location.hash)
+    </script>
+  </body>
+</html>

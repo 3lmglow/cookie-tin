@@ -1,0 +1,8 @@
+{
+  "tin":"square", "finish":"ivory", "paper":"sage", "postmark":"THE READING ROOM",
+  "cookies":["book","leaf"],
+  "card":{
+    "style":"cotton", "font":"ink", "emblem":2, "to":"小枫", "from":"山雀",
+    "text":"借书卡上写着三十天，夹在第六页的叶子倒是住了一整个秋天。\n\n书我替你还了。房客搬进这只铁盒，正等你翻开下一本。"
+  }
+}

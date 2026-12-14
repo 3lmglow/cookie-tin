@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<title>Cookie Tin · 模具图鉴</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; width: 1280px; padding: 34px 46px; background: #fbf4e5; color: #264f43; font: 500 23px "LXGW WenKai", serif }
+  header { display: flex; align-items: baseline; justify-content: space-between; border-top: 3px double #567060; padding: 18px 4px 23px }
+  strong { font: italic 42px Georgia, serif; letter-spacing: -.03em }
+  h1 { margin: 0; font: inherit; font-size: 33px; letter-spacing: .24em }
+  small { font: 16px Georgia, serif; letter-spacing: .22em; color: #905227 }
+  main { border-bottom: 3px double #567060 }
+  section { display: grid; grid-template-columns: 72px repeat(6, 1fr); border-top: 1px solid #bca074; align-items: center; padding: 14px 0 20px }
+  h2 { text-align: center; font: inherit; font-size: 20px; line-height: 1.6 }
+  h2 span { display: block; margin-bottom: 6px; color: #a56633; font: italic 21px Georgia, serif }
+  figure { text-align: center; margin: 0; color: #513323 }
+  canvas { width: 174px; display: block; margin: auto; filter: drop-shadow(1px 2px 1px #5b361c57) drop-shadow(4px 7px 6px #71461c3b) }
+  code { display: block; margin-top: 4px; font: 17px Georgia, serif; letter-spacing: .04em; color: #38604f }
+</style>
+<header><strong>Cookie Tin</strong><h1>曲奇模具图鉴</h1><small>CUTTER INDEX</small></header>
+<main></main>
+<script type="module">
+  // Development contact sheet only. Render the same fitted cuts, relief and dough as the gift.
+  import '@fontsource/lxgw-wenkai/500.css'
+  import { Mesh, OrthographicCamera, Scene, WebGLRenderer } from 'three'
+  import { design } from '../src/gift.ts'
+  import { cutters, festive } from '../src/motifs.ts'
+  import { bake } from '../src/bake.ts'
+  import { measureRelief, shortbread } from '../src/shortbread.ts'
+
+  const rows = [
+    ['伙伴', '猫咪 小狗 兔子 狐狸 小鸟 鲸鱼', 'cat dog rabbit fox bird whale', 'butter cocoa milk ginger honey sesame'],
+    ['草木', '花朵 叶子 郁金香 松树 蘑菇 橡果', 'flower leaf tulip pine mushroom acorn', 'honey matcha butter pistachio milk cocoa'],
+    ['远方', '月亮 星星 行星 云朵 太阳 雪山', 'moon star planet cloud sun mountain', 'butter ginger cocoa milk honey matcha'],
+    ['茶点', '马克杯 茶壶 牛角包 草莓 梨 蛋糕', 'mug teapot croissant strawberry pear cake', 'cocoa pistachio honey ginger butter milk'],
+    ['爱好', '书本 相机 吉他 耳机 调色盘 毛线球', 'book camera guitar headphones palette yarn', 'butter sesame ginger cocoa milk matcha'],
+    ['牵挂', '爱心 小屋 信封 列车 帆船 灯塔', 'heart house letter train sailboat lighthouse', 'ginger honey milk matcha butter sesame'],
+    ['圣诞', '糖果杖 姜饼人 挂球 圣诞袜 铃铛 礼物', 'candycane gingerbread bauble stocking bell present', 'milk ginger cocoa pistachio honey butter'],
+    ['冬夜', '圣诞树 雪屋 雪人 驯鹿 连指手套 水晶球', 'fir chalet snowman reindeer mitten snowglobe', 'matcha ginger milk honey pistachio butter'],
+  ]
+  const winter = new URLSearchParams(location.search).has('christmas')
+  if (winter) {
+    document.querySelector('h1').textContent = '圣诞曲奇模具'
+    document.querySelector('small').textContent = 'CHRISTMAS  /  12'
+  }
+  const renderer = new WebGLRenderer({ antialias: true, alpha: true })
+  renderer.setSize(440, 440)
+  const camera = new OrthographicCamera(-35, 35, 35, -35, 1, 300)
+  camera.position.set(0, -34, 165)
+  camera.lookAt(0, 0, 4)
+  const scene = new Scene()
+  const materials = new Map()
+  const seen = new Set()
+  for (const [i, [title, labels, ids, flavours]] of (winter ? rows.slice(-2) : rows).entries()) {
+    const row = document.createElement('section')
+    row.innerHTML = '<h2><span>0' + (i + 1) + '</span>' + title + '</h2>'
+    document.querySelector('main').append(row)
+    const doughs = flavours.split(' ')
+    const names = labels.split(' ')
+    for (const [j, shape] of ids.split(' ').entries()) {
+      if (seen.has(shape)) throw new Error('Repeated cutter: ' + shape)
+      seen.add(shape)
+      const dough = doughs[j]
+      const [piece] = design({ cookies: [{ shape, size: 56, dough }], card: { to: 'A', from: 'B', text: title } }).pieces
+      if (!materials.has(dough)) materials.set(dough, shortbread(dough))
+      const { geometry } = bake(piece)
+      const mesh = new Mesh(geometry, materials.get(dough))
+      scene.add(mesh)
+      measureRelief(renderer, scene)
+      renderer.render(scene, camera)
+      const figure = document.createElement('figure')
+      const image = document.createElement('canvas')
+      image.width = image.height = renderer.domElement.width
+      image.getContext('2d').drawImage(renderer.domElement, 0, 0)
+      figure.append(image, names[j])
+      const key = document.createElement('code')
+      key.textContent = shape
+      figure.append(key)
+      row.append(figure)
+      scene.remove(mesh)
+      geometry.dispose()
+      await new Promise(requestAnimationFrame)
+    }
+  }
+  if (seen.size !== Object.keys(winter ? festive : cutters).length) throw new Error('Missing cutter on sheet')
+  await document.fonts.ready
+  document.body.dataset.ready = 'true'
+</script>
+</html>
