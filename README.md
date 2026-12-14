@@ -8,7 +8,23 @@
 
 无需账号、后端、数据库、付费 API 或收礼人安装软件。
 
-## 快速开始
+## 不安装依赖，直接做礼物
+
+制作时拿到完整的 **Cookie-Tin-0.2.0-standalone.zip**，解压后把整个 `cookie-tin` 文件夹交给 AI，入口是里面的 `SKILL.md`。它和 GitHub 自动生成的源码压缩包不同。沙盒不能联网时，请直接提供这个文件，而不只是仓库链接。
+
+在解压目录写一份 UTF-8 配方，例如 `work/december.json`，下列命令任选一条：
+
+```
+python bake.py work/december.json
+node bake.cjs work/december.json --preview-svg
+```
+
+- **Python 3.8+**：只需标准库，命令也可以是 `python3`。如果已有 Node 18+，自动使用它；否则先检查字段和输入范围，在收礼人打开时用本地浏览器后台线程执行完整的 SVG 校验、排版与补边。可用 `--browser` 指定后者。此模式生成文件不代表已通过几何检查；无效轮廓或位置冲突可能在首次打开时才提示。
+- **Node 18+**：不需要 npm、Python 或开发工具。制作时就会排好整盒、逐块检查三维模型，可加 `--preview-svg` 生成俯视预览。发现错误会直接报告，不会绕过检查输出另一份礼物。
+
+两条路径都支持 `--out 文件或目录`、`--scene snow` 等选项。默认输出为 `dist/Gifts/tin-december/Cookie-Tin.html`，以命令最后一行的路径为准。只送这个 HTML，不要把配方、工具包一起发出去。文件不需要网络或同目录资源。打开时仍需支持 JavaScript 和 WebGL 2 的系统浏览器；仅 Python 制作的礼物还需要浏览器允许本地 Blob Worker。
+
+## 从源码开发
 
 需要 **Node.js 22.18+（推荐 Node 22 LTS 或 Node 24）** 与 npm。首次克隆后安装依赖并烘烤一份示例礼盒：
 
@@ -47,7 +63,7 @@ npm run christmas -- gifts/rain.json --scene hearth --preview-svg
   ```bash
   npm run bake -- work/evening.json --out work/evening.html --preview-svg
   ```
-- **交付给收礼人时只需发送那一个 `.html` 文件**（约 0.8 MB）。信件正文以明文保存在离线文件内，不是加密容器。
+- **交付给收礼人时只需发送那一个 `.html` 文件**。以圣诞示例为例：源码版约 0.84 MB，独立版预排约 1.29 MB，浏览器排版约 1.65 MB。信件正文以明文保存在离线文件内，不是加密容器。
 
 ## 内置示例
 
@@ -127,11 +143,15 @@ npm run christmas -- gifts/rain.json --scene hearth --preview-svg
 npm run dev                         # 本机开发预览（默认展示 gifts/christmas.json）
 npm run build                       # 类型检查并构建默认示例到 dist/Gifts/tin-christmas/
 npm test                            # 单元测试：路径边界、流形封闭、间隙与单文件安全校验
+npm run standalone                  # 生成包含工具、字体分片和指南的独立 ZIP
+npm run test:standalone             # 需要 Python 3；实测刚生成的 ZIP，含纯 Python 路径
 npm run proof:gift -- gifts/christmas.json # 离线浏览器实拍验收（自动探测本机 Edge/Chrome/Chromium）
 npm run proof:gift -- --scene snow  # 验收前面用 --scene snow 生成的同名示例
 ```
 
-如需指定浏览器通道，可设置环境变量 `PROOF_BROWSER=chrome`（或 `msedge`）。
+如需指定浏览器通道，可设置环境变量 `PROOF_BROWSER=chrome`（或 `msedge`）。`proof:gift` 支持把 `--html 成品路径` 加在配方参数后，直接验收独立版生成的文件。
+
+独立版构建时预编译每种桌面，字体切成小组，按信件、彩蛋、界面所用的字选取；字库未覆盖的字符由设备字体显示。Node 版和纯 Python 版共用 TypeScript 拼图算法及同一套渲染器，不在 Python 中重写几何。独立版缓存的字体仅存在于本地 `work/typecase/`，按字体处理代码与依赖锁文件更新。
 
 更新刀模后，用开发服务器打开 `/tests/cutters.html` 查看全部造型和压花；加 `?christmas` 只显示圣诞模具。页面用礼盒本身的烘烤与渲染代码生成。图鉴仅供制作时参考，不会打包进礼物。
 

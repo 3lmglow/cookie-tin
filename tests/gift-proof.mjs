@@ -1,7 +1,7 @@
 // Test the actual single-file distribution with the network disconnected.
 import assert from 'node:assert/strict'
 import { mkdir, readFile } from 'node:fs/promises'
-import { resolve, join, basename } from 'node:path'
+import { resolve, join, basename, dirname } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright-core'
@@ -28,9 +28,10 @@ async function launchBrowser() {
   throw new Error('未找到可用的 Chromium/Chrome/Edge 浏览器，请安装浏览器或设置 PROOF_BROWSER：' + lastError?.message)
 }
 
-const { values: { scene }, positionals: files } = parseArgs({
-  options: { scene: { type: 'string' } }, allowPositionals: true,
+const { values: { scene, html }, positionals: files } = parseArgs({
+  options: { scene: { type: 'string' }, html: { type: 'string' } }, allowPositionals: true,
 })
+if (html) assert.equal(files.length, 1, '--html requires the original JSON recipe')
 if (scene !== undefined) {
   assert.ok(Object.hasOwn(scenes, scene), 'Unknown Christmas scene')
   if (!files.length) files.push('gifts/christmas.json')
@@ -72,9 +73,9 @@ async function proof(file, mobile) {
   const setting = scene ?? source.scene ?? (source.paper === 'christmas' ? 'morning' : undefined)
   const style = source.card.style ?? scenes[setting]?.style ?? 'seal'
   const label = name + (mobile ? ' phone' : ' desktop')
-  const output = resolve('proofs', name)
+  const output = html ? resolve('proofs', 'standalone', basename(dirname(resolve(html))), name) : resolve('proofs', name)
   await mkdir(output, { recursive: true })
-  const url = pathToFileURL(resolve('dist', name, 'Cookie-Tin.html')).href
+  const url = pathToFileURL(html ? resolve(html) : resolve('dist', name, 'Cookie-Tin.html')).href
   const page = await browser.newPage({
     viewport: mobile ? portrait : desktop, offline: true,
     isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1, reducedMotion: 'no-preference',

@@ -1,6 +1,7 @@
 import { Mesh, PerspectiveCamera, Scene, Vector2, WebGLRenderer } from 'three'
 import { bake, type BakeQuality } from './bake.ts'
-import type { Biscuit, Dough } from './recipe.ts'
+import { maxTriangles, type Dough } from './recipe.ts'
+import { pieces, showError } from './form.ts'
 import { measureRelief, shortbread } from './shortbread.ts'
 import { studio } from './studio.ts'
 import { lens } from './camera.ts'
@@ -8,8 +9,6 @@ import { tin, parchment } from './tin.ts'
 import { delivery } from './delivery.ts'
 import { nextFrame, wrap } from './unbox.ts'
 import { tasting, type Baked } from './tasting.ts'
-
-declare const __BISCUITS__: Biscuit[]
 
 const canvas = document.querySelector('canvas')!
 async function display() {
@@ -25,9 +24,10 @@ async function display() {
   const doughs = new Map<Dough, ReturnType<typeof shortbread>>()
   const shapes: Vector2[][] = []
   const batch: Baked[] = []
-  const pieces = __BISCUITS__
   const palette = [...new Set(pieces.map(p => p.dough))]
-  const type = Promise.all([...document.fonts].map(face => face.load()))
+  // If a device rejects one font, use the local typeface rather than
+  // aborting the entire scene with an unrelated WebGL error.
+  const type = Promise.allSettled([...document.fonts].map(face => face.load()))
   const { table, arrange } = studio(palette, compact)
   await type
   const box = tin()
@@ -52,10 +52,22 @@ async function display() {
     opening.present()
     await nextFrame()
   }
+  let triangles = 0
   for (const recipe of pieces) {
     // Yield between biscuits so a tap on a still-baking tin isn't lost.
     await nextFrame()
-    const { geometry, rim } = bake(recipe, quality)
+    // A Python-only gift has not had its solids checked on the maker's
+    // machine. Report a bad cutter by name, not as a graphics failure.
+    let baked: ReturnType<typeof bake>
+    try {
+      baked = bake(recipe, quality)
+      triangles += baked.geometry.index!.count / 3
+      if (triangles > maxTriangles) throw new Error('细节过多，请减少线条')
+    } catch (error) {
+      showError('这份配方没能装盒：' + recipe.name + '：' + (error as Error).message)
+      return
+    }
+    const { geometry, rim } = baked
     if (!doughs.has(recipe.dough)) {
       await nextFrame()
       doughs.set(recipe.dough, shortbread(recipe.dough, compact))
@@ -114,9 +126,6 @@ async function display() {
   } else resize()
 }
 display().catch(error => {
-  document.getElementById('unwrap')?.remove()
-  const message = document.createElement('p')
-  message.textContent = '曲奇没能出炉。请用支持 WebGL 2 的浏览器打开，并检查图形加速是否可用。'
-  canvas.replaceWith(message)
+  showError('曲奇没能出炉。请用支持 WebGL 2 的浏览器打开，并检查图形加速是否可用。')
   console.error(error)
 })

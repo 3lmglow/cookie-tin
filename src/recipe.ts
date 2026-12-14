@@ -1,3 +1,5 @@
+export const maxTriangles = 1_600_000
+
 // Centre and toasted edge are sRGB fractions. The baker, preview and renderer
 // share this palette; each flavour has a repeatable crumb texture.
 export const doughs = {

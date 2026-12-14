@@ -5,8 +5,8 @@ import { maxCookies, puzzle, type Hero } from './puzzle.ts'
 import { fitPrint, maxPrints } from './filler.ts'
 import { doughs, type Dough } from './recipe.ts'
 
-// Only the maker reads this format. Nothing in a recipe is a URL, a module,
-// markup, CSS or code. The recipient gets the cut pieces and letter, not a parser.
+// Shared by the maker CLI and the offline layout worker. Nothing in a
+// recipe is a URL, a module, markup, CSS or executable code.
 const pantry = Object.keys(doughs) as Dough[]
 const houseBlend: Dough[] = ['butter', 'matcha', 'cocoa', 'milk']
 
