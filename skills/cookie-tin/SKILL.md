@@ -9,7 +9,9 @@ description: 用 Cookie Tin 为收礼人创作可离线打开的 3D 圣诞曲奇
 
 你来画饼干、挑包装、写信。把这些写进一份配方，Cookie Tin 会把饼干拼成一幅画，烤好、装盒，连同信一起做成一个能离线打开的 HTML 文件。
 
-**先找到烤箱。** 看到 `bake.py`、`bake.cjs` 和 `oven/` 就是独立版，解压后在同一目录操作，不需要联网或安装包。只有指南时，需要拿到完整的 **standalone.zip**（不是 GitHub 自动生成的 Source code），或使用已经装好依赖的源码仓库。
+**先找到烤箱。** 已有独立包就直接用，不需要联网。只有仓库或指南时，优先自行[下载最新版独立包](https://github.com/3lmglow/cookie-tin/releases/latest/download/cookie-tin-standalone.zip)（跟随重定向）。如果环境不能下载，请用户把这个链接里的 ZIP 作为附件发来，不要拿 GitHub 的 Source code 代替。
+
+把 ZIP 解压到新目录，进入含有 `bake.py`、`bake.cjs` 和 `oven/` 的 `cookie-tin/`，以包内 `SKILL.md` 为准。有 Python 3.8+ 或 Node 18+ 其一就能离线制作。已有装好依赖的源码仓库也可直接用文末的源码命令。
 
 ## 先想起这个人
 

@@ -12,8 +12,8 @@ import { maxPrints } from '../../src/filler.ts'
 import { typecase } from './typecase.mjs'
 
 const text = file => readFile(file, 'utf8')
-const { version } = JSON.parse(await text('package.json'))
-const archive = 'dist/Cookie-Tin-' + version + '-standalone.zip'
+// GitHub's releases/latest/download link needs the same asset name in every release.
+const archive = 'dist/cookie-tin-standalone.zip'
 const files = {}
 function include(path, bytes) {
   files['cookie-tin/' + path] = Buffer.from(bytes)

@@ -13,8 +13,8 @@ const python = values.python ?? (process.platform === 'win32' ? 'python' : 'pyth
 const probe = spawnSync(python, ['-I', '-S', '-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' })
 assert.equal(probe.status, 0, probe.stderr || 'Python 3.8+ required')
 const py = probe.stdout.trim()
-const { version } = JSON.parse(await readFile('package.json', 'utf8'))
-const archive = await readFile('dist/Cookie-Tin-' + version + '-standalone.zip')
+const asset = 'cookie-tin-standalone.zip'
+const archive = await readFile(join('dist', asset))
 await mkdir('work', { recursive: true })
 const root = await mkdtemp(resolve('work', 'standalone-'))
 const kit = join(root, 'cookie-tin')
@@ -25,6 +25,10 @@ for (const [path, data] of Object.entries(unzipSync(archive))) {
   await writeFile(file, data)
 }
 const guide = await readFile(join(kit, 'SKILL.md'), 'utf8')
+const download = 'https://github.com/3lmglow/cookie-tin/releases/latest/download/' + asset
+for (const doc of [guide, await readFile('README.md', 'utf8')]) {
+  assert.ok(doc.includes('](' + download + ')'), 'Missing stable download link: ' + download)
+}
 for (const [, path] of guide.matchAll(/\]\(([^)]+\.jpg)\)/g)) assert.ok((await stat(join(kit, path))).size)
 const sample = { scene: 'snow', tin: 'square', cookies: [
   { d: 'M0 10 Q0 0 10 0 H80 Q90 0 90 10 V50 H0Z', secret: '你好</script>☀' },

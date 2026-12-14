@@ -2,17 +2,19 @@
 
 如果把我们这一年烤成一盒圣诞曲奇，你能认出几件事？
 
-打开示例 [平安夜的第七扇窗](gifts/christmas.json)，试着找一找那座小屋的门牌号。树、窗、信、火车和猫都是配方里的 SVG；另外四块用了节日模具。边角的图案由程序根据各自能放下的大小选取。
+**[下载最新版独立包（ZIP）](https://github.com/3lmglow/cookie-tin/releases/latest/download/cookie-tin-standalone.zip)** · [给 AI 的制作指南](skills/cookie-tin/SKILL.md) · [发行记录](https://github.com/3lmglow/cookie-tin/releases)
 
-**给 AI 的入口：[Cookie Tin 制作指南 / SKILL.md](skills/cookie-tin/SKILL.md)**。把仓库或这份指南交给能运行本地命令的 AI，或自己写一份简短的 JSON 配方。AI 决定故事、主角造型与信件内容；程序负责排布、补齐拼图、3D 烘烤、铁盒印刷、字体子集化与单文件离线打包。
+把这句话发给能下载文件、运行 Python 或 Node.js 的 AI：
 
-无需账号、后端、数据库、付费 API 或收礼人安装软件。
+> 请读 https://github.com/3lmglow/cookie-tin 里的制作指南，用独立版把我们的回忆烤成一盒圣诞曲奇，送我一份能离线打开的 HTML。
+
+如果 AI 不能下载文件，就把上面的 **独立包** 作为附件发给它，请它解压并阅读里面的 `SKILL.md`。不要选 GitHub 的 `Code → Download ZIP` 或 `Source code`，那是开发用的源码。
+
+AI 决定故事、主角造型与信件内容；程序负责拼图、3D 烘烤、铁盒印刷和单文件打包。无需账号、后端或付费 API。收礼人用浏览器打开即可。
 
 ## 不安装依赖，直接做礼物
 
-制作时拿到完整的 **Cookie-Tin-0.2.0-standalone.zip**，解压后把整个 `cookie-tin` 文件夹交给 AI，入口是里面的 `SKILL.md`。它和 GitHub 自动生成的源码压缩包不同。沙盒不能联网时，请直接提供这个文件，而不只是仓库链接。
-
-在解压目录写一份 UTF-8 配方，例如 `work/december.json`，下列命令任选一条：
+解压 `cookie-tin-standalone.zip`，进入含有 `bake.py`、`bake.cjs` 和 `oven/` 的 `cookie-tin/` 目录。按 `SKILL.md` 写一份 UTF-8 配方，例如 `work/december.json`，下列命令任选一条：
 
 ```
 python bake.py work/december.json
@@ -67,7 +69,9 @@ npm run christmas -- gifts/rain.json --scene hearth --preview-svg
 
 ## 内置示例
 
-以下人物、信件和暗号是演示内容。复制到 `work/` 再改写，避免把私人礼物留在示例里。
+打开示例 [平安夜的第七扇窗](gifts/christmas.json)，试着找一找那座小屋的门牌号。树、窗、信、火车和猫都是配方里的 SVG；另外四块用了节日模具。边角的图案由程序根据各自能放下的大小选取。
+
+以下是源码仓库里的示例和命令。人物、信件和暗号是演示内容，复制到 `work/` 再改写，避免把私人礼物留在示例里。
 
 | 示例 | 制作命令 | 风格组合 |
 | --- | --- | --- |
@@ -143,7 +147,7 @@ npm run christmas -- gifts/rain.json --scene hearth --preview-svg
 npm run dev                         # 本机开发预览（默认展示 gifts/christmas.json）
 npm run build                       # 类型检查并构建默认示例到 dist/Gifts/tin-christmas/
 npm test                            # 单元测试：路径边界、流形封闭、间隙与单文件安全校验
-npm run standalone                  # 生成包含工具、字体分片和指南的独立 ZIP
+npm run standalone                  # 生成 dist/cookie-tin-standalone.zip
 npm run test:standalone             # 需要 Python 3；实测刚生成的 ZIP，含纯 Python 路径
 npm run proof:gift -- gifts/christmas.json # 离线浏览器实拍验收（自动探测本机 Edge/Chrome/Chromium）
 npm run proof:gift -- --scene snow  # 验收前面用 --scene snow 生成的同名示例
