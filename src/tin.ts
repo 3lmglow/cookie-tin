@@ -4,7 +4,7 @@ import {
 } from 'three'
 import { noise } from './noise.ts'
 import { pack, round, cx as runX, cy as runY, radius } from './form.ts'
-import { glazes, panel } from './print.ts'
+import { glazes, paleEnamel, panel } from './print.ts'
 
 // Follows the steel cross section around the four straight runs and bends.
 // Each station is [distance from biscuit board, elevation, finish].
@@ -134,7 +134,7 @@ function metal() {
         float light=.15+.35*sweep+.14*n.z+.19*dot(n,vec3(-.77,.49,.35))+.72*strip+.32*panel;
         vec3 gold=foil*light+vec3(.97,.88,.67)*(.17*glint+.21*strip);
         vec3 steel=vec3(.81,.765,.668)*light;
-        vec3 pine=lacquer*(.94+.38*n.z+.58*sweep+.2*grain)*${pack.finish === 'ivory' ? '.68' : '1.'}
+        vec3 pine=lacquer*(.94+.38*n.z+.58*sweep+.2*grain)*${paleEnamel(pack.finish) ? '.68' : '1.'}
                      +vec3(.11,.142,.127)*(.18*strip+.47*glint+.43*panel);
         float s=section.x*${repeat}.;
         vec2 ink=texture2D(motif,vec2(s-${offset.toFixed(6)},(h+16.6)/21.)).rg;

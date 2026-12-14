@@ -24,7 +24,7 @@ node bake.cjs work/december.json --preview-svg
 - **Python 3.8+**：只需标准库，命令也可以是 `python3`。如果已有 Node 18+，自动使用它；否则先检查字段和输入范围，在收礼人打开时用本地浏览器后台线程执行完整的 SVG 校验、排版与补边。可用 `--browser` 指定后者。此模式生成文件不代表已通过几何检查；无效轮廓或位置冲突可能在首次打开时才提示。
 - **Node 18+**：不需要 npm、Python 或开发工具。制作时就会排好整盒、逐块检查三维模型，可加 `--preview-svg` 生成俯视预览。发现错误会直接报告，不会绕过检查输出另一份礼物。
 
-两条路径都支持 `--out 文件或目录`、`--scene snow` 等选项。默认输出为 `dist/Gifts/tin-december/Cookie-Tin.html`，以命令最后一行的路径为准。只送这个 HTML，不要把配方、工具包一起发出去。文件不需要网络或同目录资源。打开时仍需支持 JavaScript 和 WebGL 2 的系统浏览器；仅 Python 制作的礼物还需要浏览器允许本地 Blob Worker。
+两条路径都支持 `--out 文件或目录`、`--scene snow` 等选项。默认输出为 `dist/Gifts/tin-december/Cookie-Tin.html`，以命令最后一行的路径为准。只送这个 HTML，不要把配方、工具包一起发出去。文件不需要网络或同目录资源。
 
 ## 从源码开发
 
@@ -47,6 +47,8 @@ npm run christmas
 | 壁炉之夜 | `hearth` | 莓红盒 · 烫金折卡 | `npm run christmas -- --scene hearth` |
 | 初雪窗边 | `snow` | 藏蓝盒 · 毛边棉纸 | `npm run christmas -- --scene snow` |
 | 北极邮局 | `post` | 象牙盒 · 航空明信片 | `npm run christmas -- --scene post` |
+| 糖梅仙子 | `sugarplum` | 玫瑰粉盒 · 火漆信封 | `npm run christmas -- --scene sugarplum` |
+| 午夜天文台 | `midnight` | 墨紫盒 · 烫金折卡 | `npm run christmas -- --scene midnight` |
 
 也可以给已有配方临时换景。命令行 `--scene` 优先于配方的场景，不改原 JSON，默认输出目录会加上场景名后缀。每个 HTML 只打包所选场景。单写 `"paper": "christmas"` 对应圣诞清晨；日常桌面 `paper` 与圣诞 `scene` 二选一。
 
@@ -54,7 +56,7 @@ npm run christmas
 npm run christmas -- gifts/rain.json --scene hearth --preview-svg
 ```
 
-四套场景共享同一套圣诞模具和自动压花。更换场景不重排饼干，不改信件内容。补边自动使用圣诞压花，小块有单独的微型图案。如果提供了 `prints`，先用你的线稿，剩余位置仍自动补上节日图案。
+所有场景共享同一套圣诞模具和自动压花。更换场景不重排饼干，不改信件内容。补边自动使用圣诞压花，小块有单独的微型图案。如果提供了 `prints`，先用你的线稿，剩余位置仍自动补上节日图案。
 
 ![12 款圣诞曲奇及其配方名称](gifts/christmas-cutters.jpg)
 
@@ -82,7 +84,7 @@ npm run christmas -- gifts/rain.json --scene hearth --preview-svg
 | [人和伞都到家了](gifts/rain.json) | `npm run bake -- gifts/rain.json --preview-svg` | 9 款自画轮廓、8 幅边角压花、藏蓝圆盒、火漆信封 |
 | [平安夜的第七扇窗](gifts/christmas.json) | `npm run bake -- gifts/christmas.json --preview-svg` | 圣诞树、小火车、松枝与金边丝带、松绿方盒 |
 
-圆盒直径 160 mm，方盒边长 158 mm（圆角 10 mm）。支持 2 种盒形、4 种珐琅漆面、4 种日常桌面和 4 种圣诞桌面、4 款贺卡、2 种内嵌中文字体和 11 种自然烘焙面团。
+圆盒直径 160 mm，方盒边长 158 mm（圆角 10 mm）。支持 2 种盒形、6 种珐琅漆面、4 种日常桌面和 6 种圣诞桌面、4 款贺卡、2 种内嵌中文字体和 11 种自然烘焙面团。
 
 日常礼盒仍可用 `npm run bake -- gifts/moon.json` 制作。圣诞模具不与桌面绑定：
 
@@ -126,13 +128,15 @@ npm run christmas -- gifts/rain.json --scene hearth --preview-svg
 
 ## 打开与交互
 
-请使用支持 **WebGL 2** 的系统浏览器（Chrome、Edge、Safari、Firefox）打开 `Cookie-Tin.html`。若通过微信等聊天软件发送文件，请提醒收礼人**使用系统浏览器打开**，不要依赖聊天软件内置的静态预览器。
+用浏览器打开 `Cookie-Tin.html` 就能拆礼物。
 
 - **开盒**：初始呈现印有收礼人姓名与专属主角徽记的合盖铁盒；轻点画面、按回车或空格掀盖，饼干在盖下分帧烘烤完成；系统开启“减少动态效果”时自动跳过动画。
 - **细看**：鼠标拖动或单指滑动旋转；滚轮或双指缩放（最高 5 倍）与平移；双击、双点或按 `Esc` 复位。
 - **拿起**：轻点任意一块（包括补边），拖动旋转，再点饼干或「翻面」看背面。点空白、「放回」或按 `Esc` 归位。聚焦画面后用左右方向键依次拿起，回车翻面。
 - **拆信**：轻点贺卡或信封（或聚焦画面按回车/空格）展开阅读，长信支持纸面内滚动，点外侧、关闭键或 `Esc` 收起。
 - **镜头书签**：在地址末尾加 `#front`（正视）、`#side`（斜侧）、`#macro`（微距）可直接开盒看对应视角。
+
+**打不开或只看到底色？** 如果是在微信等聊天软件里预览，先把文件保存下来，再用浏览器打开。若仍有问题，检查浏览器是否启用了 JavaScript 和 WebGL 2。纯 Python 打包的礼物在打开时才排版，还需要浏览器允许本地 Blob Worker。
 
 ## 设计与实现
 

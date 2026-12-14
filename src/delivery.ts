@@ -11,7 +11,9 @@ export function delivery(table: Group, tin: Group, camera: PerspectiveCamera, ca
   const w = 47, h = 32
   function arrange() {
     const side = innerWidth >= 1.1 * innerHeight
-    group.position.set(side ? -148 : 5, side ? 23 : -136, 0)
+    // Leave the mirror room to the left of the letter on a dressing table.
+    const portraitX = pack.scene === 'sugarplum' ? 27 : 5
+    group.position.set(side ? -148 : portraitX, side ? 23 : -136, 0)
     group.rotation.z = side ? .17 : -.13
   }
   const ray = new Raycaster()

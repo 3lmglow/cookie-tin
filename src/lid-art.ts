@@ -12,6 +12,7 @@ const tau = Math.PI * 2
 export function lidArt(biscuit: Biscuit, compact = false) {
   const note = pack.card
   const ocean = pack.finish === 'navy'
+  const ballet = pack.scene === 'sugarplum'
   const dim = compact ? 1024 : 1536
   const sheet = document.createElement('canvas')
   sheet.width = sheet.height = dim
@@ -58,7 +59,7 @@ export function lidArt(biscuit: Biscuit, compact = false) {
   }
   border(-1.4, .77)
   border(.1, .27)
-  border(3, .69, true)
+  border(3, ballet ? 1.24 : .69, true)
   border(5.7, .36)
   if (!round) {
     // Four hand-tooled corner fans.
@@ -68,7 +69,7 @@ export function lidArt(biscuit: Biscuit, compact = false) {
       p.translate(cx + radius - 9, cy + radius - 9)
       trace('M-30 0 H-15 Q-15 -14 0 -15 V-30', foil, .5)
       star(-5.5, -5.5, 4)
-      if (christmas) {
+      if (christmas && !ballet) {
         p.translate(-14.6, -14.6)
         for (let i = 0; i < 6; i++) {
           trace('M0 0 V9 M-1.92 7.3 L0 5.2 L1.92 7.3', foil, .53)
@@ -86,11 +87,39 @@ export function lidArt(biscuit: Biscuit, compact = false) {
     }
   }
 
-  // Engraved wreath, mirrored about the centre. Each sprig follows the
-  // curved stem, leaving a little space around the lettered cartouche.
-  for (const flip of [-1, 1]) {
-    p.save()
-    p.scale(flip, 1)
+  // A gilt cartouche, printed in the same four plates as the evergreen
+  // wreath. The open centre leaves space for the maker's actual cutter.
+  function scrollwork() {
+    trace('M10 -57 C24 -55 29 -45 39 -38 C55 -27 47 -13 54 0 C47 13 55 27 39 38 C29 45 24 55 10 57',foil,.48)
+    for (let i=-2; i<=2; i++) {
+      p.save()
+      p.rotate(i*.535)
+      p.translate(57,0)
+      for (const dir of [-1,1]) {
+        p.save()
+        p.scale(1,dir)
+        trace('M-2 0 C-1 5 9 3 9 10 C9 16 1 16 2 11 C2 8 6 8 6 11',foil,.64)
+        trace('M-2 1 C-9 7 -2 9 -2 14 Q-1 12 0 9 Q-3 8 -2 1',ink)
+        trace('M-3.8 4 Q-7 9 -2.1 15 M0 5 Q-2 10 3 7 M11 7 Q15 12 9 16',foil,.38)
+        trace('M2 3 Q6 -1 10 2 Q7 5 2 3',foil)
+        dot(5.9,11,.89,ink)
+        dot(8,6,.57,foil)
+        p.restore()
+      }
+      trace('M-5 0 Q-1 -1 -1 -4 Q-1 -1 3 0 Q-1 1 -1 4 Q-1 1 -5 0',foil)
+      dot(5.5,0,1.03,berry)
+      dot(5.28,-.25,.36,ink)
+      star(12,0,3,ink)
+      p.restore()
+    }
+    trace('M6 -56 L8 -61 Q4 -56 0 -64 V-56Z',ink)
+    trace('M0 -64 Q3 -56 8 -61 L6 -56 H0 M0 -53.8 H5.5',foil,.63)
+    dot(8.35,-62.4,1.18,berry)
+    dot(3,-57.25,.78,berry)
+    for (let i=0;i<5;i++) dot(12+i*2.2,-55.8+i*.9,.73,ink)
+  }
+
+  function wreath() {
     p.strokeStyle = foil
     p.lineWidth = .55
     p.beginPath()
@@ -129,6 +158,12 @@ export function lidArt(biscuit: Biscuit, compact = false) {
       }
       p.restore()
     }
+  }
+  for (const flip of [-1, 1]) {
+    p.save()
+    p.scale(flip, 1)
+    if (ballet) scrollwork()
+    else wreath()
     // Negative spaces between the wreath and miniature portrait.
     if (accents.length) {
       // Undo the wreath mirror: monograms should never read backwards.
@@ -146,8 +181,14 @@ export function lidArt(biscuit: Biscuit, compact = false) {
     p.restore()
   }
   dot(0, 57.5, 3.1); dot(0, 57.5, 1.92, ground); dot(0, 57.5, 1.26, berry)
-  star(0, -60, 5.9)
-  star(-8.5, -59, 2.05, cream); star(8.5, -59, 2.05, cream)
+  if (ballet) {
+    dot(0,-65.3,1.43,foil)
+    dot(0,-65.3,.93,ink)
+    star(0,-59.4,1.95,berry)
+  } else {
+    star(0, -60, 5.9)
+    star(-8.5, -59, 2.05, cream); star(8.5, -59, 2.05, cream)
+  }
   p.textAlign = 'center'
   p.textBaseline = 'middle'
   p.fillStyle = foil

@@ -10,7 +10,11 @@ export const glazes: Record<Pack['finish'], [number,number,number]> = {
   navy:      [0x18345b, 0xa6cff0, 0xffda9d],
   cranberry: [0x78283a, 0xffc1ac, 0xffb875],
   ivory:     [0xecd9b3, 0x213e66, 0xc88640],
+  rose:      [0xf0beca, 0x833454, 0xefaf76],
+  violet:    [0x32214c, 0xc1acdf, 0xffcf85],
 }
+
+export const paleEnamel = (finish: Pack['finish']) => finish === 'ivory' || finish === 'rose'
 
 // One panel per square face or per sixth of a circular tin. R = second
 // colour + foil, G = foil. The seam bisects an identical die on both ends.
@@ -145,7 +149,7 @@ export function panel({ finish, card }: Pack) {
   p.textAlign='center'
   p.textBaseline='middle'
   p.font='bold 6px TinLetter, serif'
-  p.fillStyle = finish==='ivory' ? spot : gold
+  p.fillStyle = paleEnamel(finish) ? spot : gold
   p.fillText(postmark,.01,.36,2*nameplate-1)
 
   const map = new CanvasTexture(sheet)

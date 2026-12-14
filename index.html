@@ -42,12 +42,31 @@
         text-shadow: 0 1px 1px #fff6d488;
       }
       canvas[data-view="default"]:not([inert]) ~ #hint { display: block }
-      body[data-scene="hearth"] :is(#unwrap, p) { color: #ffe5ad }
-      body[data-scene="hearth"] #hint { color: #ffe6c0c9 }
-      body[data-scene="hearth"] :is(#unwrap span, #hint) { text-shadow: 0 1px 2px #291107 }
-      body[data-scene="hearth"] #oven { stroke: #f5d494 }
-      body[data-scene="hearth"] #oven [fill] { fill: #f5d494 }
+      body:is([data-scene="hearth"],[data-scene="midnight"]) :is(#unwrap, p) { color: #ffe5ad }
+      body:is([data-scene="hearth"],[data-scene="midnight"]) #hint { color: #ffe6c0c9 }
+      body:is([data-scene="hearth"],[data-scene="midnight"]) :is(#unwrap span, #hint) { text-shadow: 0 1px 2px #291107 }
+      body:is([data-scene="hearth"],[data-scene="midnight"]) #oven { stroke: #f5d494 }
+      body:is([data-scene="hearth"],[data-scene="midnight"]) #oven [fill] { fill: #f5d494 }
+      body[data-scene="sugarplum"] :is(#unwrap, p) { color: #662940 }
+      body[data-scene="sugarplum"] #hint { color: #662940b8 }
+      body[data-scene="sugarplum"] #oven { stroke: #974561 }
+      body[data-scene="sugarplum"] #oven [fill] { fill: #974561 }
       @media(max-aspect-ratio: 2/3) { #unwrap span { bottom: 15dvh; font-size: 16px } }
+      @media(max-aspect-ratio: 2/3) and (max-width: 520px) {
+        body:is([data-scene="sugarplum"],[data-scene="midnight"]) #unwrap span::before,
+        body:is([data-scene="sugarplum"],[data-scene="midnight"]) #unwrap span::after { width: 5.5vw }
+        body[data-scene="midnight"] #hint { letter-spacing: .1em }
+      }
+      /* The mirror lies below the tin on tall phones. Follow the box
+         (scaled from viewport width) rather than crossing the mirror. */
+      @media(max-aspect-ratio: 49/100) {
+        body[data-scene="sugarplum"] #unwrap span { bottom: calc(50dvh - 46vw - .75em) }
+      }
+      @media (49/100 < aspect-ratio < 11/10) {
+        body[data-scene="sugarplum"] #unwrap span { left: 61%; bottom: 14dvh }
+        body[data-scene="sugarplum"] #unwrap span::before,
+        body[data-scene="sugarplum"] #unwrap span::after { width: min(5vw, 2.5em) }
+      }
       @media(max-height: 480px) { #hint { display: none !important } }
       @media(prefers-reduced-motion: no-preference) {
         #oven { animation: pulse 1s ease-in-out infinite alternate }

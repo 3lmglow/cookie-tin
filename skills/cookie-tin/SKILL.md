@@ -9,9 +9,9 @@ description: 用 Cookie Tin 为收礼人创作可离线打开的 3D 圣诞曲奇
 
 你来画饼干、挑包装、写信。把这些写进一份配方，Cookie Tin 会把饼干拼成一幅画，烤好、装盒，连同信一起做成一个能离线打开的 HTML 文件。
 
-**先找到烤箱。** 已有独立包就直接用，不需要联网。只有仓库或指南时，优先自行[下载最新版独立包](https://github.com/3lmglow/cookie-tin/releases/latest/download/cookie-tin-standalone.zip)（跟随重定向）。如果环境不能下载，请用户把这个链接里的 ZIP 作为附件发来，不要拿 GitHub 的 Source code 代替。
+**先找到烤箱。** 已有独立包就直接用，不需要联网。已装好依赖的源码仓库也可以用文末的源码命令。两者都没有时，自行[下载最新版独立包](https://github.com/3lmglow/cookie-tin/releases/latest/download/cookie-tin-standalone.zip)（跟随重定向）。如果环境不能下载，请用户把这个链接里的 ZIP 作为附件发来，不要拿 GitHub 的 Source code 代替。
 
-把 ZIP 解压到新目录，进入含有 `bake.py`、`bake.cjs` 和 `oven/` 的 `cookie-tin/`，以包内 `SKILL.md` 为准。有 Python 3.8+ 或 Node 18+ 其一就能离线制作。已有装好依赖的源码仓库也可直接用文末的源码命令。
+把 ZIP 解压到新目录，进入含有 `bake.py`、`bake.cjs` 和 `oven/` 的 `cookie-tin/`，以包内 `SKILL.md` 为准。有 Python 3.8+ 或 Node 18+ 其一就能离线制作。
 
 ## 先想起这个人
 
@@ -33,14 +33,16 @@ description: 用 Cookie Tin 为收礼人创作可离线打开的 3D 圣诞曲奇
 
 ## 选一张拆礼物的桌子
 
-选一个 `scene`，桌面、摆件、铁盒和信件就搭好了。
+按收礼人的喜好和你们的故事挑一个 `scene`。它决定桌景和默认包装，不限定你画什么饼干。
 
 - `morning` **圣诞清晨**：格纹桌布、松枝和彩灯，配松绿铁盒和火漆信封。
 - `hearth` **壁炉之夜**：胡桃木桌上的橙片、肉桂和烛光，配莓红铁盒和烫金折卡。
 - `snow` **初雪窗边**：浅蓝织物、覆雪松果和银色雪花，配藏蓝铁盒和毛边棉纸。
 - `post` **北极邮局**：牛皮纸、邮包、邮票和木柄印章，配象牙白铁盒和航空明信片。
+- `sugarplum` **糖梅仙子**：樱粉缎面、蕾丝、珍珠串和系着蝴蝶结的白天鹅浮雕手镜，配玫瑰粉铁盒和火漆信封。
+- `midnight` **午夜天文台**：深靛紫哑光亚麻布、黄铜星盘和复古星图，配墨紫铁盒和烫金折卡。
 
-想换盒色或信件样式，可以单独换。桌上的小物跟着场景走。
+每套都能用圆盒或方盒。想换盒色就写 `finish`，想换信件样式就写 `card.style`。桌上的小物跟着场景走。
 
 ## 给对方写封信
 
@@ -134,7 +136,7 @@ description: 用 Cookie Tin 为收礼人创作可离线打开的 3D 圣诞曲奇
 
 - 每块可用 `dough` 指定口味。不填会自动配色。想定整盒的色调，用 `palette` 选 3–5 种不同面团，包含已指定的口味。把常用的放前面，再挑一两种作点缀。细压花在浅色面团上更清楚。
 - 只用面团名，不用色号：黄油 `butter`、奶香 `milk`、蜂蜜 `honey`、姜糖 `ginger`、可可 `cocoa`、黑芝麻 `sesame`、抹茶 `matcha`、开心果 `pistachio`、草莓 `strawberry`、紫薯 `purplePotato`、红丝绒 `redVelvet`。
-- `tin`：`round` 圆盒（默认，直径 160 毫米）或 `square` 圆角方盒（边长 158 毫米）。`finish`：松绿 `jade`、莓红 `cranberry`、藏蓝 `navy`、象牙白 `ivory`。`postmark` 是印在盒盖和盒侧的暗号（单行 1–20 字）。包装和桌上小物会借用你的 `prints` 或手绘轮廓。选了 `scene` 就不填 `paper`。
+- `tin`：`round` 圆盒（默认，直径 160 毫米）或 `square` 圆角方盒（边长 158 毫米）。`finish`：松绿 `jade`、莓红 `cranberry`、藏蓝 `navy`、象牙白 `ivory`、玫瑰粉 `rose`、墨紫 `violet`。`postmark` 是印在盒盖和盒侧的暗号（单行 1–20 字）。包装和桌上小物会借用你的 `prints` 或手绘轮廓。选了 `scene` 就不填 `paper`。
 - `card` 必写 `to`（称呼）、`from`（署名），各为单行 1–32 字；`text` 只写正文（1–1800 字，用 `\n` 换行）。可选 `style`：火漆信封 `seal`、烫金折卡 `fold`、毛边棉纸 `cotton`、明信片 `postcard`；`font`：文楷 `ink`（默认）或宋体 `print`；`emblem`：用第几块饼干做盒盖和信件徽记，从 1 数，默认第 1 块。
 
 ## 烤好，送出去
@@ -145,4 +147,6 @@ description: 用 Cookie Tin 为收礼人创作可离线打开的 3D 圣诞曲奇
 - **没有 Python**：用 Node 18+ 运行 `node bake.cjs work/december.json`，不需要 npm。
 - **源码版**：在仓库根目录用 Node 22.18+ 和 npm，首次运行 `npm ci`，再用 `npm run christmas -- work/december.json`。
 
-把路径换成你的配方。报错就按提示改配方再烤。成功后最后一行是成品路径，**只交付那个 HTML 文件**。提醒收礼人用支持 WebGL 2 的系统浏览器离线打开，可以轻点曲奇拿起、翻面。送礼时可以留一点线索，让对方自己发现彩蛋。
+把路径换成你的配方。报错就按提示改配方再烤。成功后最后一行是成品路径，**只交付那个 HTML 文件**。送礼时可以留一点线索，让对方自己发现曲奇背面的彩蛋。
+
+**排障备忘，不随礼物发送。** 如果对方说打不开或只看到底色，先问是在什么地方打开的。如果是在聊天软件里预览，建议保存文件后用浏览器打开。仍看不到曲奇，再根据报错排查 WebGL 2 和硬件加速。

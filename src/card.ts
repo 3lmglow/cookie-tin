@@ -57,7 +57,7 @@ function sheet(style: Card['style'], face: MeshBasicMaterial, under = false) {
 
 // Press into a softened wax pellet. One height field gives the rim and
 // gold tooling both their physical relief and their fine-scale reflections.
-function wax(stamp: ReturnType<typeof letterhead>['stamp']) {
+function wax({ stamp, blush }: ReturnType<typeof letterhead>) {
   const unit = 16, n = seal.size * unit
   const p = plate(seal.size, seal.size, unit)
   p.translate(13, 13)
@@ -66,6 +66,13 @@ function wax(stamp: ReturnType<typeof letterhead>['stamp']) {
   p.arc(0, 0, 8.12, 0, Math.PI * 2)
   p.lineWidth = .21
   p.stroke()
+  if (blush) {
+    p.beginPath()
+    p.arc(0, 0, 9.12, 0, Math.PI * 2)
+    p.setLineDash([.12, Math.PI * 9.12 / 22 - .12])
+    p.lineWidth = .53
+    p.stroke()
+  }
   const image = p.getImageData(0, 0, n, n)
   const pixels = image.data
   const surface = new Float32Array(n * n)
@@ -89,9 +96,9 @@ function wax(stamp: ReturnType<typeof letterhead>['stamp']) {
     const light = .58 + .52 * Math.max(0, (.58 * a + .44 * b + .62) / len) + .05 * noise(i % 64, i / 64)
     const gloss = 105 * Math.max(0, (.33 * a + .25 * b + .908) / len) ** 36
     const gilt = pixels[i * 4 + 3] / 255
-    pixels[i * 4] = (174 + 78 * gilt) * light + gloss
-    pixels[i * 4 + 1] = (36 + 168 * gilt) * light + gloss
-    pixels[i * 4 + 2] = (31 + 79 * gilt) * light + gloss
+    pixels[i * 4] = (blush ? 192 + 63 * gilt : 174 + 78 * gilt) * light + gloss
+    pixels[i * 4 + 1] = (blush ? 77 + 147 * gilt : 36 + 168 * gilt) * light + gloss
+    pixels[i * 4 + 2] = (blush ? 113 + 59 * gilt : 31 + 79 * gilt) * light + gloss
     pixels[i * 4 + 3] = 255
   }
   p.putImageData(image, 0, 0)
@@ -112,7 +119,7 @@ export function stationery(card: Card, finish: Pack['finish']) {
   const group = new Group()
   const art = letterhead(card, finish)
   const cover = printFace(card, art)
-  const signet = card.style === 'seal' ? wax(art.stamp) : undefined
+  const signet = card.style === 'seal' ? wax(art) : undefined
   group.add(shadow())
   if (card.style === 'fold') group.add(sheet(card.style, new MeshBasicMaterial({ color: 0xfcf1d6 }), true))
   group.add(sheet(card.style, painted(cover)))

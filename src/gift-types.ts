@@ -1,4 +1,4 @@
-export const finishes = ['jade', 'navy', 'cranberry', 'ivory'] as const
+export const finishes = ['jade', 'navy', 'cranberry', 'ivory', 'rose', 'violet'] as const
 export const papers = ['linen', 'cotton', 'stripe', 'sage', 'christmas'] as const
 export const styles = ['seal', 'fold', 'postcard', 'cotton'] as const
 export const fonts = ['ink', 'print'] as const
@@ -6,10 +6,12 @@ export const fonts = ['ink', 'print'] as const
 // One choice supplies the table, enamel and stationery. Only the maker
 // resolves module names; the recipe can select a key, never a path.
 export const scenes = {
-  morning: { table: 'evergreen', finish: 'jade',      style: 'seal',     ground: '#ecdfca' },
-  hearth:  { table: 'hearth',    finish: 'cranberry', style: 'fold',     ground: '#613c2c' },
-  snow:    { table: 'snow',      finish: 'navy',      style: 'cotton',   ground: '#c5d6e3' },
-  post:    { table: 'post',      finish: 'ivory',     style: 'postcard', ground: '#cdb08a' },
+  morning:   { table: 'evergreen', finish: 'jade',      style: 'seal',     ground: '#ecdfca' },
+  hearth:    { table: 'hearth',    finish: 'cranberry', style: 'fold',     ground: '#613c2c' },
+  snow:      { table: 'snow',      finish: 'navy',      style: 'cotton',   ground: '#c5d6e3' },
+  post:      { table: 'post',      finish: 'ivory',     style: 'postcard', ground: '#cdb08a' },
+  sugarplum: { table: 'sugarplum', finish: 'rose',      style: 'seal',     ground: '#efcbd0' },
+  midnight:  { table: 'midnight',  finish: 'violet',    style: 'fold',     ground: '#231e3a' },
 } as const
 export type SceneName = keyof typeof scenes
 

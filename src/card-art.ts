@@ -1,6 +1,6 @@
 import { accents, die } from './signet.ts'
 import { random } from './noise.ts'
-import { christmas } from './form.ts'
+import { christmas, pack } from './form.ts'
 import type { Card, Pack } from './gift-types.ts'
 
 // All dimensions on the press are millimetres. Reuse its plates for the
@@ -9,6 +9,7 @@ export const width = 94, height = 64
 export const seal = { x:47, y:36, size:26 }
 type Pen = CanvasRenderingContext2D
 type Ink = string | CanvasGradient
+const blush = pack.scene === 'sugarplum'
 
 export function plate(w:number, h:number, scale:number) {
   const sheet = document.createElement('canvas')
@@ -81,7 +82,40 @@ function name(p:Pen, to:string, x:number, y:number, size:number, span:number, in
 }
 
 // Branch plate shared by the wax envelope, the folding card and the letter.
-function firSprig(p:Pen, gold:Ink) {
+function winterSprig(p:Pen, gold:Ink) {
+  if (blush) {
+    // Two miniature rosettes and a loop of seed pearls.
+    line(p,'M0 0 Q18 1 36 -15 M4 -1 Q16 -11 28 -14',gold,.55)
+    for(const [x,y,a] of [[5,-1,-1.16],[9,-1,.16],[19,-5,-1.07],[24,-7,-.01],[30,-11,-1.45]]) {
+      p.save()
+      p.translate(x,y)
+      p.rotate(a)
+      p.fillStyle='#bd785d'
+      p.fill(new Path2D('M0 0 Q2 -3.6 7 -1 Q4 1.8 0 0'))
+      p.restore()
+    }
+    for (const [x,y,s] of [[14,-6,1],[27,-13,.82]]) {
+      p.save()
+      p.translate(x,y)
+      for(let j=0;j<5;j++) {
+        dot(p,0,-2.7*s,2.1*s,j%2?'#df849b':'#b75476')
+        p.rotate(Math.PI*.4)
+      }
+      dot(p,0,0,1.75*s,'#ffd4c0')
+      dot(p,0,0,.89*s,'#88334a')
+      p.restore()
+    }
+    for (let i=0;i<=8;i++) dot(p,16+i*2.9,-.52-i*i*.19,.58,gold)
+    glint(p,37,-18.5,2.56,gold)
+    return
+  }
+  if (pack.scene === 'midnight') {
+    line(p,'M0 -4 Q12 6 40 -14 M4 -10 L13 -6 L20 -15 L31 -11 L39 -19',gold,.53)
+    for (const [x,y,r] of [[4,-10,1.8],[13,-6,2.5],[20,-15,4],[31,-11,1.8],[39,-19,2.8]])
+      glint(p,x,y,r,'#533973')
+    for (const [x,y] of [[6,-16],[17,-19],[24,-8],[29,-4],[33,-16],[36,-7]]) dot(p,x,y,.7,gold)
+    return
+  }
   for (const [x,y,a,s] of [[0,0,-.41,1],[9,-4,-.97,.59],[16,-7,.08,.54]]) {
     p.save()
     p.translate(x,y)
@@ -110,7 +144,7 @@ function firSprig(p:Pen, gold:Ink) {
 
 // Fine botanical engravings, screen-printed over the laid cotton fibres.
 function sprig(p:Pen, ink:Ink, gold:Ink) {
-  if (christmas) return firSprig(p, gold)
+  if (christmas) return winterSprig(p, gold)
   line(p,'M0 0 Q12 -14 30 -13 M12 -9 Q12 -15 16 -18 M18 -11 Q24 -8 30 -8',gold,.32)
   for(const [x,y,a] of [[4,-4,-1.6],[6,-5,.33],[10,-8,.22],[12,-11,-2.23],[15,-10,-.97],
     [18,-11,.88],[21,-12,-1.25],[24,-12.7,-.59],[26,-13,.38],[30,-13,-.15]]) {
@@ -127,9 +161,23 @@ function sprig(p:Pen, ink:Ink, gold:Ink) {
 }
 
 function envelope(p:Pen, ink:string, to?:string) {
-  const gold=gradient(p,8,0,82,63,'#a56932','#ecc57b','#c08a4a','#9f642c')
-  p.fillStyle=gradient(p,0,0,69,60,'#eedcbf','#e2ceb0')
+  const gold=blush ? gradient(p,8,0,82,63,'#9a4a37','#e2ac80','#ba724b','#934c38')
+                   : gradient(p,8,0,82,63,'#a56932','#ecc57b','#c08a4a','#9f642c')
+  p.fillStyle=blush ? gradient(p,0,0,69,60,'#fff1e5','#ebc6bb') : gradient(p,0,0,69,60,'#eedcbf','#e2ceb0')
   p.fillRect(0,0,width,height)
+  if (blush) {
+    // Match the chased scrolls on the enamel, below the moving flap.
+    for (const side of [-1,1]) {
+      p.save()
+      p.translate(47,32)
+      p.scale(side,1)
+      line(p,'M45 -31 V31 M42 -24 V-15 C42 -7 32 -8 34 -1 C35 3 41 2 40 -2 Q39 -4 37 -2 M42 23 V14 C42 8 34 10 32 5',gold,.36)
+      line(p,'M43 -18 Q40 -14 42 -10 M43 19 Q40 14 42 10',gold,.24)
+      for (const y of [-10,9]) glint(p,42,y,1.55,gold)
+      glint(p,36,6,1.38,'#b15c69')
+      p.restore()
+    }
+  }
   if (to===undefined) {
     // The moving sheet is a separate layer. Only the lining remains when
     // it leaves the pocket, never the printed flap or its wax shadow.
@@ -153,9 +201,13 @@ function envelope(p:Pen, ink:string, to?:string) {
     line(p,d,'#fff8e9',.23)
     p.restore()
   }
-  panel('M0 64 L44 25 Q47 22 50 25 L94 64 Z','#e1cca8','#fff0d9')
+  panel('M0 64 L44 25 Q47 22 50 25 L94 64 Z',blush?'#edd2c5':'#e1cca8',blush?'#fff8f1':'#fff0d9')
+  if (blush) {
+    line(p,'M6 62 H88',gold,.33)
+    for (let i=0;i<=38;i++) dot(p,9+2*i,60.8,.24,gold)
+  }
   if (to!==undefined) {
-    panel('M0 0 L43 36 Q47 39 51 36 L94 0Z','#fff6e0','#f6e5cb')
+    panel('M0 0 L43 36 Q47 39 51 36 L94 0Z',blush?'#fffcf2':'#fff6e0',blush?'#ffe5db':'#f6e5cb')
     line(p,'M2 0 L43 34 Q47 37 51 34 L92 0',gold,.34)
     line(p,'M5 0 L42 30 M89 0 L52 30',gold,.14)
     line(p,'M28 19 H43 M51 19 H66',gold,.22)
@@ -348,7 +400,7 @@ function cotton(p:Pen,to:string,ink:string,stamp:Die) {
 }
 
 export function letterhead(card:Card,finish:Pack['finish']) {
-  const ink={jade:'#1c5146',navy:'#213f63',cranberry:'#78283a',ivory:'#394766'}[finish]
+  const ink={jade:'#1c5146',navy:'#213f63',cranberry:'#78283a',ivory:'#394766',rose:'#82334e',violet:'#352550'}[finish]
   const stamp=die(card.emblem)
   const head=plate(24,24,10)
   stamp(head,12,12,8,ink,.65)
@@ -364,9 +416,9 @@ export function letterhead(card:Card,finish:Pack['finish']) {
   const foot=christmas?plate(46,24,6):undefined
   if(foot) {
     foot.translate(2,22)
-    firSprig(foot,'#b48340')
+    winterSprig(foot,'#b48340')
   }
-  return {ink, stamp, grain:stock(), head:head.canvas, foot:foot?.canvas}
+  return {ink, stamp, grain:stock(), head:head.canvas, foot:foot?.canvas, blush}
 }
 
 export function printPocket({ink,grain}:ReturnType<typeof letterhead>) {

@@ -66,6 +66,7 @@ test('one scene selects matching stationery and enamel, never a different batch 
   for (const [scene, finish, style] of [
     ['morning', 'jade', 'seal'], ['hearth', 'cranberry', 'fold'],
     ['snow', 'navy', 'cotton'], ['post', 'ivory', 'postcard'],
+    ['sugarplum', 'rose', 'seal'], ['midnight', 'violet', 'fold'],
   ]) {
     const gift = design({ ...minimal, scene })
     assert.equal(gift.pack.scene, scene)

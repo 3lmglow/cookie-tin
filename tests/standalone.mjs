@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { unzipSync } from 'three/addons/libs/fflate.module.js'
 import { design } from '../src/gift.ts'
+import { finishes, scenes } from '../src/gift-types.ts'
 
 const { values } = parseArgs({ options: { node: { type: 'string' }, python: { type: 'string' } } })
 const node = resolve(values.node ?? process.execPath)
@@ -30,6 +31,15 @@ for (const doc of [guide, await readFile('README.md', 'utf8')]) {
   assert.ok(doc.includes('](' + download + ')'), 'Missing stable download link: ' + download)
 }
 for (const [, path] of guide.matchAll(/\]\(([^)]+\.jpg)\)/g)) assert.ok((await stat(join(kit, path))).size)
+// A stale ZIP can still bake the original example while missing newer tables.
+const catalog = JSON.parse(await readFile(join(kit, 'oven', 'catalog.json'), 'utf8'))
+assert.deepEqual(catalog.scenes, Object.keys(scenes))
+assert.deepEqual(catalog.finishes, finishes)
+for (const scene of catalog.scenes) {
+  const template = await readFile(join(kit, 'oven', scene + '.template.html'), 'utf8')
+  assert.ok(template.includes('<body data-scene="' + scene + '">'), 'Wrong template: ' + scene)
+  assert.ok(guide.includes('`' + scene + '`'), 'Scene missing from the bundled guide: ' + scene)
+}
 const sample = { scene: 'snow', tin: 'square', cookies: [
   { d: 'M0 10 Q0 0 10 0 H80 Q90 0 90 10 V50 H0Z', secret: '你好</script>☀' },
   'bell', 'mitten',

@@ -4,7 +4,7 @@ import {
 import { cx, cy, radius, pack } from './form.ts'
 import type { Biscuit } from './recipe.ts'
 import { lidArt } from './lid-art.ts'
-import { glazes } from './print.ts'
+import { glazes, paleEnamel } from './print.ts'
 import { sweep } from './tin.ts'
 
 const boundary = `
@@ -17,7 +17,7 @@ const boundary = `
 export function lid(pieces: Biscuit[], compact = false) {
   const art = lidArt(pieces[pack.hero], compact)
   const finish = pack.finish
-  const light = finish === 'ivory'
+  const light = paleEnamel(finish)
   const [enamel, accent, gold] = glazes[finish].map(c => new Color(c))
   const face = new ShaderMaterial({
     side: DoubleSide,
@@ -60,16 +60,17 @@ export function lid(pieces: Biscuit[], compact = false) {
         float relief=clamp((dFdx(foil)-dFdy(foil))*.46,-.4,.34);
         float sun=dot(n,vec3(-.58,.48,.66));
         float grazing=pow(1.-abs(dot(eye,n)),3.);
-        vec3 leaf=mix(accent,enamel,.18);
-        vec3 milk=${light ? 'vec3(.026,.064,.118)' : 'vec3(1.,.85,.57)'};
+        vec3 leaf=${finish === 'rose' ? 'vec3(1.,.879,.745)' : 'mix(accent,enamel,.18)'};
+        vec3 milk=${finish === 'rose' ? 'accent' : light ? 'vec3(.026,.064,.118)' : 'vec3(1.,.85,.57)'};
         vec3 base=metal<-.5?mix(mix(enamel,leaf,pigment.g),milk,pigment.b):enamel;
-        base=mix(base,vec3(.62,.081,.049),pigment.b*pigment.g);
+        vec3 berry=${finish === 'rose' ? 'vec3(.72,.135,.24)' : finish === 'violet' ? 'vec3(.62,.4,.76)' : 'vec3(.62,.081,.049)'};
+        base=mix(base,berry,pigment.b*pigment.g);
         base*=.78+.31*sun+.15*window+.08*grain-.14*smoothstep(50.,85.,length(point.xy));
         base+=vec3(.84,.91,.98)*(.013+.037*gleam+.075*grazing);
         float bevel=.45+.49*max(sun,0.)+.27*cos(band*8.)+.67*gleam;
         float shine=(metal < -.5 ? .76+.46*window+.4*gleam : bevel)+grain*.19+relief;
         vec3 gild=gold*shine+vec3(1.,.83,.62)*(.23*gleam+.19*grazing);
-        if (metal<-.5 && ${light ? 'true' : 'false'}) gild*=.51;
+        if (metal<-.5) gild*=${finish === 'rose' ? '.375' : light ? '.51' : '1.'};
         vec3 colour=mix(base,gild,foil)+relief*.082;
         gl_FragColor=vec4(colour,1.);
         #include <colorspace_fragment>

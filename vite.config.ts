@@ -29,7 +29,7 @@ function viewer(scene: SceneName | undefined, ground: string, outDir: string, ou
   inserts?: Inserts): UserConfig {
   const setting = scenes[scene ?? 'morning']
   return {
-    // Resolve one table at build time, not four model sets in every gift.
+    // Resolve only the chosen table at build time.
     resolve: { alias: { '#winter-scene': fileURLToPath(new URL('./src/' + setting.table + '.ts', import.meta.url)) } },
     define: { __CHRISTMAS__: JSON.stringify(Boolean(scene)) },
     plugins: [

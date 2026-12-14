@@ -112,8 +112,7 @@ def preflight(data, catalog):
     return chars
 
 
-def assemble(args):
-    catalog = json.loads(read("catalog.json"))
+def assemble(args, catalog):
     path = args.recipe
     require(path.is_file() and path.stat().st_size <= 32768, "请提供不超过 32 KiB 的配方")
     require(re.fullmatch(r"[\w-]{1,60}\.json", path.name), "配方文件名请用字母、汉字、数字、短横或下划线及 .json")
@@ -149,10 +148,11 @@ def assemble(args):
 
 
 def main():
+    catalog = json.loads(read("catalog.json"))
     parser = argparse.ArgumentParser(description="Cookie Tin · 免安装制作离线 3D 曲奇。默认优先使用现有 Node 18+。")
     parser.add_argument("recipe", type=Path, help="UTF-8 JSON 配方")
     parser.add_argument("--out", "-o", type=Path, help="输出目录或单个 .html 路径")
-    parser.add_argument("--scene", help="morning / hearth / snow / post")
+    parser.add_argument("--scene", help=" / ".join(catalog["scenes"]))
     parser.add_argument("--christmas", action="store_true", help="未指定场景时用圣诞清晨")
     parser.add_argument("--browser", action="store_true", help="仅使用 Python 标准库，打开时再排版")
     args = parser.parse_args()
@@ -166,7 +166,7 @@ def main():
         if major >= 18:
             # Never turn a real geometry or validation error into an unchecked gift.
             return subprocess.call([node, str(ROOT / "bake.cjs"), *sys.argv[1:]])
-    assemble(args)
+    assemble(args, catalog)
     return 0
 
 

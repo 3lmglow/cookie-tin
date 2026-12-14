@@ -86,6 +86,9 @@
   outline: 1px solid #31584370;
   outline-offset: 3px;
 }
+body:is([data-scene="sugarplum"],[data-scene="midnight"]) .letter-paper::before {
+  outline-color: color-mix(in srgb, var(--ink) 45%, transparent);
+}
 .tin-letter[data-season="christmas"] .letter-from {
   padding-left: 3.25em;
   background: var(--sprig) left center / 2.8em auto no-repeat;

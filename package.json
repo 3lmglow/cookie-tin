@@ -1,6 +1,6 @@
 {
   "name": "cookie-tin",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Bake an offline 3D interactive shortbread puzzle cookie tin and readable letter from plain JSON.",
   "license": "MIT",
   "type": "module",

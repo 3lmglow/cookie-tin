@@ -2,6 +2,7 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { resolve, basename, dirname, join, extname } from 'node:path'
 import { design } from '../src/gift.ts'
+import { scenes } from '../src/gift-types.ts'
 import { bake } from '../src/bake.ts'
 import { doughs, maxTriangles } from '../src/recipe.ts'
 
@@ -17,7 +18,7 @@ function parseArgs(argv) {
       christmas = true
     } else if (arg === '--scene') {
       scene = argv[++i] ?? ''
-      if (!scene || scene.startsWith('-')) throw new Error('--scene 需要一个圣诞场景名：morning / hearth / snow / post')
+      if (!scene || scene.startsWith('-')) throw new Error('--scene 需要一个圣诞场景名：' + Object.keys(scenes).join(' / '))
       christmas = true
     } else if (arg === '--out' || arg === '-o') {
       out = argv[++i] ?? ''

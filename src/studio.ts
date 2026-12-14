@@ -1,7 +1,7 @@
 import {
   BufferGeometry, CanvasTexture, Color, DataTexture, Float32BufferAttribute, Group, IcosahedronGeometry,
   LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping,
-  ShaderMaterial, Vector2, Vector3,
+  ShaderMaterial, Vector2, Vector3, type Object3D,
 } from 'three'
 import { noise, random, clamp } from './noise.ts'
 import { pack, round, cx, cy, radius, christmas } from './form.ts'
@@ -180,6 +180,18 @@ function backdrop() {
   }
 }
 
+// A tablet has room to the side of the letter instead of above the box.
+type WinterTable = {
+  meshes: Object3D[]
+  arrange(wide: boolean, compactPortrait: boolean): Path2D[]
+}
+function tabletopLayout() {
+  if (innerWidth >= innerHeight * 1.1) return 'wide'
+  // The hand mirror needs enough room below the letter to clear the hint.
+  const tall = pack.scene === 'sugarplum' ? .49 : .53
+  return innerWidth > innerHeight * tall ? 'tablet' : 'tall'
+}
+
 export function studio(palette: Dough[], compact = false) {
   const outline = Array.from({ length: 192 }, (_, i) => {
     const a = i * Math.PI / 96, c = Math.cos(a), s = Math.sin(a)
@@ -187,15 +199,16 @@ export function studio(palette: Dough[], compact = false) {
   })
   const bits = crumbs(palette)
   // A build-time switch keeps the seasonal meshes out of ordinary gifts.
-  const decor = christmas ? winterTable(compact) : undefined
-  let wide = innerWidth >= innerHeight * 1.1
-  const shadows = { value: shade([outline], bits, compact, decor?.arrange(wide)) }
+  const decor: WinterTable | undefined = christmas ? winterTable(compact) : undefined
+  let layout = tabletopLayout()
+  const shadowMap = () => shade([outline], bits, compact, decor?.arrange(layout === 'wide', layout === 'tablet'))
+  const shadows = { value: shadowMap() }
   function arrange() {
-    const next = innerWidth >= innerHeight * 1.1
-    if (!decor || next === wide) return
-    wide = next
+    const next = tabletopLayout()
+    if (!decor || next === layout) return
+    layout = next
     shadows.value.dispose()
-    shadows.value = shade([outline], bits, compact, decor.arrange(wide))
+    shadows.value = shadowMap()
   }
   const surface = new ShaderMaterial({
     uniforms: {

@@ -1,7 +1,7 @@
 import { MathUtils, PerspectiveCamera, Scene, Vector3 } from 'three'
 import type { delivery } from './delivery.ts'
 import type { Biscuit } from './recipe.ts'
-import { round } from './form.ts'
+import { pack, round } from './form.ts'
 import { lid } from './lid.ts'
 
 export const nextFrame = () => new Promise<number>(resolve => requestAnimationFrame(resolve))
@@ -40,9 +40,16 @@ export function wrap(scene: Scene, pieces: Biscuit[], camera: PerspectiveCamera,
 
   function frame(card?: ReturnType<typeof delivery>) {
     const t = MathUtils.smootherstep(time, .06, 1)
-    const height = Math.max(237, (round ? 206 : 223) / camera.aspect)
+    // Frame the larger hand mirror before there is a letter to guide
+    // the camera. Leave the original centred shot for the other tables.
+    const dressing = pack.scene === 'sugarplum'
+    const wide = camera.aspect >= 1.1
+    const height = Math.max(dressing && !wide ? 299 : 237,
+      (dressing && wide ? 322 : round ? 206 : 223) / camera.aspect)
     const tilt = .39, yaw = -.084
     const target = new Vector3(0, -height * .068, 0)
+    if (dressing && wide) target.x = Math.min(0, height * camera.aspect / 2 - 211)
+    if (dressing && !wide) target.y = Math.min(target.y, height / 2 - 203)
     preview.copy(camera)
     preview.position.set(Math.sin(yaw) * Math.sin(tilt), -Math.cos(yaw) * Math.sin(tilt), Math.cos(tilt))
     preview.position.multiplyScalar(height / (2 * Math.tan(camera.fov * Math.PI / 360))).add(target)
